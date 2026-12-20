@@ -1,47 +1,77 @@
 # scafctl-plugin-directory
 
-Directory operations provider plugin for scafctl
+Directory operations provider plugin for scafctl. Supports listing directory
+contents with glob/regex filtering and optional checksums, as well as creating,
+removing, copying, and moving directories.
 
 ## Installation
 
-```bash
-# Build from source
-task build
+~~~bash
+# Build from source using scafctl actions.yaml
+scafctl run action build
 
 # Or download from releases
 gh release download --repo github.com/oakwood-commons/scafctl-plugin-directory
-```
+~~~
 
 ## Usage
 
-Register this plugin in your scafctl configuration, then reference
-the **directory** provider in your solutions:
+Declare the `directory` plugin in `bundle.plugins` and reference the
+**directory** provider in resolvers or workflow actions (see
+[examples/solution.yaml](examples/solution.yaml) for a complete runnable
+example):
 
-```yaml
-resolvers:
-  my-value:
-    resolve:
-      with:
-        - provider: directory
-          inputs:
-            value: "hello"
-```
+~~~yaml
+bundle:
+  plugins:
+    - name: directory
+      kind: provider
+      version: ">=0.2.1"
+
+spec:
+  resolvers:
+    yamlFiles:
+      resolve:
+        with:
+          - provider: directory
+            inputs:
+              operation: list
+              path: "."
+              relativeTo: solution
+              filterGlob: "*.yaml"
+              filesOnly: true
+~~~
+
+Validate and run the bundled example solution:
+
+~~~bash
+scafctl validate -f examples/solution.yaml
+scafctl run solution -f examples/solution.yaml
+~~~
 
 ## Development
 
-```bash
+Tasks are defined in [actions.yaml](actions.yaml) and executed with `scafctl`:
+
+~~~bash
 # Run tests
-task test
+scafctl run action test
+
+# Run tests with coverage
+scafctl run action test-cover
+
+# Check formatting (gofmt -s)
+scafctl run action format-check
 
 # Run linter
-task lint
+scafctl run action lint
 
-# Build
-task build
+# Build plugin binary
+scafctl run action build
 
-# Full CI pipeline
-task ci
-```
+# Full local CI pipeline
+scafctl run action ci
+~~~
 
 ## Contributing
 
