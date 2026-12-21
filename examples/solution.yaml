@@ -1,0 +1,43 @@
+apiVersion: scafctl.io/v1
+kind: Solution
+
+metadata:
+  name: directory-example
+  version: 1.0.0
+  displayName: Directory Provider Example
+  description: Minimal example solution demonstrating the directory provider plugin by listing YAML files in the solution directory.
+  category: examples
+  tags:
+    - example
+    - directory
+    - filesystem
+
+bundle:
+  plugins:
+    - name: directory
+      kind: provider
+      version: ">=0.2.1"
+
+spec:
+  resolvers:
+    yamlFiles:
+      description: List YAML files in the examples directory
+      resolve:
+        with:
+          - provider: directory
+            inputs:
+              operation: list
+              path: "."
+              relativeTo: solution
+              filterGlob: "*.yaml"
+              filesOnly: true
+
+  workflow:
+    actions:
+      report:
+        description: Report the discovered YAML file count
+        provider: message
+        inputs:
+          type: success
+          message:
+            expr: '"Found " + string(_.yamlFiles.fileCount) + " YAML file(s) in " + _.yamlFiles.basePath'

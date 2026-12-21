@@ -6,13 +6,13 @@ For pull request code review, follow the review contract in [`REVIEW.md`](../REV
 
 ## Overview
 
-scafctl provider plugin implementing the **directory** provider.
+scafctl provider plugin implementing the **directory** provider. See [`AGENTS.md`](../AGENTS.md) for package layout and invariants.
 
 ## Key Patterns
 
 - **Plugin SDK**: Uses `github.com/oakwood-commons/scafctl-plugin-sdk`
 - **Entry point**: `cmd/scafctl-plugin-directory/main.go` calls `sdkplugin.Serve()`
-- **Provider impl**: `internal/*/provider.go` implements ProviderPlugin interface
+- **Provider impl**: `internal/directory/provider.go` implements ProviderPlugin interface
 
 ## Conventions
 
@@ -23,10 +23,12 @@ scafctl provider plugin implementing the **directory** provider.
 ## Build & Test Commands
 
 ~~~bash
-task build    # Build the plugin binary
-task test     # Run tests
-task lint     # Run linter
-task lint:fix # Run linter with auto-fix
+scafctl run action build         # Build the plugin binary
+scafctl run action test          # Run tests with -race
+scafctl run action format-check  # Verify gofmt -s formatting
+scafctl run action lint          # Run linter
+scafctl run action lint-fix      # Run linter with auto-fix
+scafctl run action ci            # Full local CI pipeline
 ~~~
 
 ## Critical Rules
